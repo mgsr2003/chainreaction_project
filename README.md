@@ -104,6 +104,7 @@ Click Send and confirm in MetaMask.
 
 **🛠 Project Structure**
 Blockchain_activity_4/
+
 └── index.html   # Entire DApp (HTML + CSS + JS)
 
 
