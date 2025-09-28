@@ -1,120 +1,124 @@
 **Activity 4 – DIDLab ERC-20 Mini DApp**
 
-This project is a single-file web application that connects to MetaMask on the DIDLab network.
-It loads an ERC-20 token, displays balances, allows token transfers, and refreshes automatically when transfer events occur.
-**Prerequisites**
+Repository: mgsr2003/Blockchain_activity_4
+Description: A minimal, single-file web DApp that connects to MetaMask on a DIDLab/local chain, loads an ERC-20 token, shows balances, allows transfers, and refreshes automatically on Transfer events.
 
-Node.js v22.x or Python 3 (for a tiny local web server)
+** Network Configuration (use for local DIDLab / Hardhat)**
+Setting	Value
+RPC	http://127.0.0.1:8545
+Chain ID	31337
 
-MetaMask installed in your browser
+**Token config**
 
-Your deployed ERC-20 token address
-
-**Network Configuration**
-RPC : http://127.0.0.1:8545
-Chain ID:31337
-
-**Token Config**
 TOKEN_NAME=CampusCredit
 TOKEN_SYMBOL=CAMP
 TOKEN_INITIAL=1000000
 
-**Prerequisites**
+📦**Prerequisites**
 
-Node.js v22.x or Python 3 (for a tiny local web server)
+1. Node.js v22.x (optional, for http-server) or Python 3 (for python -m http.server)
 
-MetaMask is installed in your browser
+2. MetaMask installed in your browser
 
-Your deployed ERC-20 token address.
-**Implementation Plan**
+3. The deployed ERC-20 token address (paste into the app UI)
 
-1️⃣ Frontend Setup
 
-Created a single index.html file containing HTML + CSS + JS.
+**⚙️ Quick Setup & Run**
 
-Used ESM CDN imports for Viem and Ethereum interaction.
+*1. Clone repo*
 
-2️⃣ Wallet Connection
+git clone https://github.com/mgsr2003/Blockchain_activity_4.git
+cd Blockchain_activity_4
 
-Added Connect & Switch Network button → triggers wallet_switchEthereumChain or wallet_addEthereumChain.
+*2. Node (http-server)*
 
-3️⃣ Token Loading
+npx http-server -p 8000
 
-User pastes Token Address.
+*3. Open the app*
 
-App loads name, symbol, decimals, and user balanceOf.
+Visit: http://localhost:8000 in your browser.
 
-4️⃣ Transfers
+**📝 Implementation Plan (step-by-step)**
 
-UI allows sending tokens via transfer(to, amount).
+*1. Single-file frontend*
 
-Handles decimal conversion for human-friendly amounts.
+index.html contains the whole app: HTML + CSS + JS.
 
-5️⃣ Live Updates
+Uses ESM CDN imports (no build step) to import viem and helper utilities.
 
-Subscribes to ERC-20 Transfer events.
+*2. Network switching / Wallet connect*
 
-Auto-refreshes balance when your account is involved.
+UI button: Connect & Switch Network.
 
-6️⃣ Persistence
+Triggers wallet_switchEthereumChain and falls back to wallet_addEthereumChain to ensure MetaMask is on the correct chain.
 
-Saves Team and Token Address to localStorage.
+*3. Token load*
 
-**Using the DApp**
+User pastes the token contract address in the UI.
 
-1️⃣ Configure in UI
+App reads token metadata via name(), symbol(), decimals() and balanceOf(account).
 
-Select your Team (01–12)
+*4. Transfers*
 
-Paste your Token Address
+UI fields: recipient (0x...) and amount (human-readable).
 
-2️⃣ Connect & Load
+App converts human amount → token integer using decimals and calls transfer(to, value) (EIP-1559 style gas fields handled by MetaMask).
 
-Click Connect & Switch Network → approve in MetaMask
+*5. Live updates*
 
-Click Load Token → view token details & balance
+Subscribes to the ERC-20 Transfer event.
 
-3️⃣ Transfer Tokens
+When a Transfer event involves the connected account, the app refreshes the displayed balance automatically.
 
-Enter recipient 0x... and amount (e.g., 12.5)
+*6. Persistence*
 
-Click Send
+Saves the selected Team and Token Address to localStorage for quicker re-loads.
 
-Balance auto-refreshes after transfer (or click Refresh Balance)
+**🚀 How to use the DApp (user flow)**
 
-4️⃣ Optional
+*Configure in UI*
 
-Click Add Token to MetaMask → token shows up in wallet
-**Project Structure**
+Select your Team (01–12) — or use Local (if running 127.0.0.1:8545)
+
+Paste the deployed Token Address.
+
+*Connect & Switch Network*
+
+Click Connect & Switch Network and approve the MetaMask prompt.
+
+*Load Token*
+
+Click Load Token → token name, symbol, decimals, and your balance will be shown.
+
+*Transfer Tokens*
+
+Enter recipient (0x...) and amount (e.g., 12.5) — human units.
+
+Click Send and confirm in MetaMask.
+
+
+**🛠 Project Structure**
 Blockchain_activity_4/
 └── index.html   # Entire DApp (HTML + CSS + JS)
 
-✅ Features Implemented
+
+Single file, ESM imports — serve over http:// to avoid browser module import issues with file://.
+
+**✅ Features Implemented**
 
 🔗 MetaMask integration (connect + network switch)
 
 📊 ERC-20 reads: name, symbol, decimals, balanceOf
 
-💸 Token transfers via UI
+💸 Token transfers via UI (human-readable amounts)
 
-🔄 Auto-refresh on Transfer events
+🔄 Auto-refresh balance on Transfer events
 
-➕ Add token to MetaMask wallet
+➕ Add token to MetaMask wallet from UI
 
-💾 Persistence with localStorage
+💾 Persistence using localStorage
 
-⚡ Minimal single-file DApp
+⚡ Minimal single-file DApp — no bundler or build step
 
-**Conclusion**
 
-This project demonstrates how a minimal DApp can:
 
-Connect to MetaMask on custom DIDLab networks
-
-Load ERC-20 metadata & balances
-
-Perform transfers with auto-refresh
-
-Persist settings for a smooth user experience
-
-It provides a strong foundation for building real-world decentralized apps.
