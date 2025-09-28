@@ -4,14 +4,19 @@ Repository: mgsr2003/Blockchain_activity_4
 Description: A minimal, single-file web DApp that connects to MetaMask on a DIDLab/local chain, loads an ERC-20 token, shows balances, allows transfers, and refreshes automatically on Transfer events.
 
 ** Network Configuration (use for local DIDLab / Hardhat)**
-Setting	Value
+
 RPC	http://127.0.0.1:8545
+
 Chain ID	31337
+
+Private Key: 0X
 
 **Token config**
 
 TOKEN_NAME=CampusCredit
+
 TOKEN_SYMBOL=CAMP
+
 TOKEN_INITIAL=1000000
 
 📦**Prerequisites**
