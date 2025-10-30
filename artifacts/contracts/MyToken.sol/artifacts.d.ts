@@ -15,7 +15,7 @@ export interface MyToken$Type {
   readonly deployedLinkReferences: {};
   readonly immutableReferences: {};
   readonly inputSourceName: "project/contracts/MyToken.sol";
-  readonly buildInfoId: "solc-0_8_24-d279c764c3dbff740c4d7d94ec750afb643f1ca3";
+  readonly buildInfoId: "solc-0_8_24-3e77ed2f6ae0d6af54fda42a0ab85be7d4346e15";
 };
 
 import "hardhat/types/artifacts";

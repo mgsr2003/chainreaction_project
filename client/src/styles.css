@@ -641,6 +641,7 @@ button.cta:not(:disabled):hover {
   display: grid;
   gap: 24px;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
 }
 
 .dashboard-card {
@@ -649,10 +650,34 @@ button.cta:not(:disabled):hover {
   background: rgba(10, 18, 33, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 20px 40px rgba(6, 16, 38, 0.35);
+  position: relative;
+  overflow: hidden;
 }
 
 .dashboard-card h2 {
   margin: 0 0 12px;
+}
+
+/* Form controls inside cards */
+.dashboard-card input,
+.dashboard-card select,
+.dashboard-card textarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 20, 34, 0.75);
+  color: var(--fg-primary);
+}
+
+.dashboard-card input:focus,
+.dashboard-card select:focus,
+.dashboard-card textarea:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
 }
 
 .dashboard-card ul,

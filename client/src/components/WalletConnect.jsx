@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+ï»¿import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 
 const HARDHAT_NETWORK = {
@@ -9,7 +9,7 @@ const HARDHAT_NETWORK = {
     symbol: "ETH",
     decimals: 18
   },
-  rpcUrls: ["http://127.0.0.1:8545"],
+  rpcUrls: ["http://100.114.157.9:8545"],
   blockExplorerUrls: null
 };
 
@@ -41,7 +41,7 @@ async function ensureHardhatChain(ethereum) {
 }
 
 const formatDecimalChain = (cid) => {
-  if (!cid) return "—";
+  if (!cid) return "â€”";
   try {
     return parseInt(cid, 16);
   } catch (err) {
@@ -281,16 +281,16 @@ export default function WalletConnect({
           {account ? (
             <code className="status-address" title={account}>{account}</code>
           ) : (
-            "—"
+            "â€”"
           )}
         </span>
         <span>
           <b>Balance</b>
-          {balance != null ? `${balance} ETH` : "—"}
+          {balance != null ? `${balance} ETH` : "â€”"}
         </span>
         <span>
           <b>Chain</b>
-          {chainId ? `${chainId} (${formatDecimalChain(chainId)})` : "—"}
+          {chainId ? `${chainId} (${formatDecimalChain(chainId)})` : "â€”"}
         </span>
         <span>
           <b>Expected</b>
@@ -300,3 +300,4 @@ export default function WalletConnect({
     </div>
   );
 }
+

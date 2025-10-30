@@ -1,11 +1,11 @@
-import "dotenv/config";
-import hardhatEthers from "@nomicfoundation/hardhat-ethers";
+﻿import "dotenv/config";
+// Load the ethers plugin via side-effect import (Hardhat v3)
+import "@nomicfoundation/hardhat-ethers";
 
 export default {
-  plugins: [hardhatEthers],
   solidity: "0.8.24",
   networks: {
-    hardhat:   { type: "edr-simulated", chainId: 31337 },
-    localhost: { type: "http", url: "http://127.0.0.1:8545", chainId: 31337 },
+    hardhat: { type: "edr-simulated", chainId: 31337 },
+    localhost: { type: "http", url: "http://100.114.157.9:8545", chainId: 31337 },
   },
 };
