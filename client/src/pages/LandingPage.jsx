@@ -20,7 +20,7 @@ export default function LandingPage({
   return (
     <div className="page">
       <section className="hero">
-        <span className="chip">Week 1 - Farmer Login</span>
+        <span className="chip">DIDLab Deployment</span>
         <h1>Food Traceability Portal</h1>
         <div className="hero-highlights">
           <div className="highlight">MetaMask SSO</div>
@@ -51,20 +51,31 @@ export default function LandingPage({
           </span>
           <span className="meta-line">
             Account:
-            {connectedAccount ? <code>{connectedAccount}</code> : "�"}
+            {connectedAccount ? <code>{connectedAccount}</code> : "-"}
           </span>
           <span className="meta-line">
             Balance:{" "}
-            {connectedBalance != null ? <code>{connectedBalance} ETH</code> : "�"}
+            {connectedBalance != null ? <code>{connectedBalance} ETH</code> : "-"}
           </span>
           <span className="meta-line">
-            Active role: <b>{activeRole}</b> � {getRoleHeadline(activeRole)}.
+            Active role: <b>{activeRole}</b> - {getRoleHeadline(activeRole)}.
           </span>
         </div>
 
         <Link className="cta secondary" to="/farmer/login">
           Farmer login
         </Link>
+
+        <div className="meta" style={{ marginTop: 16 }}>
+          <strong>Operational consoles</strong>
+          <div className="meta-line">
+            <Link to="/distributor" className="link-inline">Distributor</Link>
+            {" | "}
+            <Link to="/retailer" className="link-inline">Retailer</Link>
+            {" | "}
+            <Link to="/regulator" className="link-inline">Regulator</Link>
+          </div>
+        </div>
       </section>
     </div>
   );

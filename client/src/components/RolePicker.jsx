@@ -9,17 +9,17 @@ export const ROLE_INFO = [
   {
     id: "Distributor",
     headline: "Validate logistics",
-    blurb: "Update custody, shipping temperature, and transfer checkpoints."
+    blurb: "Confirm pickup + destination before retailers receive lots."
   },
   {
     id: "Retailer",
     headline: "Verify shelf inventory",
-    blurb: "Confirm receiving batches and trigger consumer-facing QR updates."
+    blurb: "Approve batches, post prices, and prep consumer QR records."
   },
   {
     id: "Regulator",
     headline: "Audit traceability",
-    blurb: "Access batch history and compliance reports across the chain."
+    blurb: "Record simple approve/reject decisions after spot checks."
   }
 ];
 

@@ -1,68 +1,65 @@
-# Week 1 Setup - Food Traceability Blockchain Project
+# DIDLab Setup - Food Traceability Blockchain Project
 
 ## Goal
-Deliver a Vite + React frontend that connects to Hardhat (chain 31337), supports MetaMask wallet authentication, and walks a farmer through a two-step login (wallet + demo credentials) into a role-specific dashboard.
+Run the FoodSupplyChain contract and farmer dashboard directly on DIDLab (chain ID 252501) instead of a local Hardhat node.
 
 ## Prerequisites
-- Node.js v18 or newer
-- MetaMask browser extension installed and unlocked
-- Hardhat CLI (already included in this repo)
-- Git for version control
+- Node.js v18+
+- MetaMask with a DIDLab account imported (use the private key `0xac0974b...ff80` if you want the default wallet `0xf39F...266`)
+- Git & npm
+
+## Network Configuration
+- RPC: `https://eth.didlab.org`
+- Chain ID: `252501`
+- Currency symbol: `ETH`
+- Explorer: `https://explorer.didlab.org`
+- Faucet: https://faucet.didlab.org (sign with the same wallet)
 
 ## Folder Layout
 ```
-food-traceability/
-|-- contracts/        # Solidity contracts (Week 2+)
-|-- docs/             # Documentation, diagrams, weekly notes
-|-- client/           # Vite + React frontend
-|   |-- index.html
+didlab-app/
+|-- contracts/
+|-- client/
 |   `-- src/
-|       |-- main.jsx
-|       |-- App.jsx
-|       |-- pages/
-|       |   |-- LandingPage.jsx
-|       |   |-- FarmerLoginPage.jsx
-|       |   `-- FarmerDashboard.jsx
-|       |-- components/
-|       |   |-- WalletConnect.jsx
-|       |   `-- RolePicker.jsx
-|       `-- styles.css
-|-- .gitignore
-`-- index.html        # Points teammates to the Vite client and workflow
+|-- scripts/
+`-- docs/
 ```
 
-## Start the Local Hardhat Network
-```bash
-# repository root
-npx hardhat node
+## Configure Environment
+`.env` already points to DIDLab. Update it if you rotate wallets:
 ```
-The console prints 20 funded test accounts. Copy one private key (the first is the suggested Farmer wallet) and import it into MetaMask via **Account dropdown ? Import account ? Private Key**.
+DIDLAB_RPC_URL=https://eth.didlab.org
+DIDLAB_DEPLOYER_KEY=0x<your-private-key>
+```
 
-## Frontend Dev Server
-```bash
+## Install Dependencies
+```
+npm install
+cd client && npm install
+```
+
+## Deploy to DIDLab
+```
+npx hardhat compile
+npx hardhat run --network didlab scripts/deploy_supplychain.js
+```
+Record the console output (deployer, tx hash, contract address). Paste the address into the farmer dashboard.
+
+## Run the Frontend
+```
 cd client
-npm install      # installs Vite, React, react-router-dom, etc.
 npm run dev
 ```
-Open the printed URL (default `http://127.0.0.1:5173`). Keep the Hardhat node running while using the app.
+Navigate to the printed URL, connect MetaMask, approve the DIDLab chain switch, then continue with the farmer login (`farmer` / `farmer@123`).
 
-## Login Flow (Week 1)
-1. On the landing page, use **Switch now** if MetaMask is not on Hardhat (31337).
-2. Click **Connect MetaMask** to approve the DApp. The status panel now shows the full account + chain ID.
-3. Select the **Farmer** role (default) and click **Farmer login**.
-4. On the login screen, confirm the wallet + network badges, then enter credentials `farmer` / `farmer@123`.
-5. Success redirects to the Farmer dashboard with placeholder content and Week 1 checklist.
+## Interaction Checklist
+1. Ensure MetaMask shows DIDLab Network (252501).
+2. Connect via the landing page and verify the wallet badge changes to DIDLab.
+3. Visit `/farmer/login`, confirm the DIDLab badge, and log in with the demo credentials.
+4. On the farmer dashboard, paste the DIDLab contract address, create a batch, and confirm the transaction on the explorer.
+5. Open `/distributor`, `/retailer`, and `/regulator` for the simple custody → pricing → approval steps after a batch is created.
 
-## MetaMask Checklist
-- MetaMask network must equal Hardhat Localhost (31337). The UI highlights mismatches.
-- Imported Hardhat account should display its full address and balance in MetaMask.
-- Switching accounts or networks triggers the status card to refresh automatically.
-- Role selection persists between sessions via `localStorage`.
-
-## Week 1 Deliverables
-- Glassmorphism landing page with MetaMask connection state, Hardhat network enforcement, and role picker.
-- Farmer login page with wallet status, demo credentials, and validation messaging.
-- Farmer dashboard stub showing connected wallet and future feature roadmap.
-- Documentation (this file) summarising setup, login sequence, and verification steps.
-
-> Smart contract CRUD, event feeds, and QR flows are scheduled for Week 2+
+## Troubleshooting
+- **Chain mismatch**: click "Switch to DIDLab" in the WalletConnect card.
+- **Insufficient funds**: request test ETH from the DIDLab faucet using the deployed address.
+- **Missing artifacts**: run `npx hardhat compile` before deploying.

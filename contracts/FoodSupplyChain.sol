@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title FoodSupplyChain (simplified)
+/// @title FoodSupplyChain (streamlined for demos)
 /// @notice Minimal, academic-friendly traceability contract with no role gating.
-/// Anyone can create a batch, attach CIDs, and mark a batch as shipped.
+/// Flow: farmer creates batch -> regulator approves -> distributor sets destination/date -> retailer sets price.
 contract FoodSupplyChain {
 
-    enum Status { Created, Shipped, Received, Closed }
+    enum Status { Created, Approved, Shipped, Received }
 
     struct Batch {
         string product;
@@ -17,8 +17,11 @@ contract FoodSupplyChain {
         uint256 createdAt;
         Status status;
         address farmer;
-        string[] cids; // IPFS or other content addresses
-        address lastTo; // destination used in ship
+        string destination; // retailer or physical address
+        uint256 shipDate; // unix seconds
+        uint256 priceWei; // retailer price
+        bool regulatorReviewed;
+        bool regulatorApproved;
     }
 
     struct CreateBatchInput {
@@ -35,8 +38,9 @@ contract FoodSupplyChain {
 
     // events
     event BatchCreated(string batchId, address indexed farmer, uint256 at);
-    event BatchCIDAdded(string batchId, string cid);
-    event BatchShipped(string batchId, address indexed to, uint256 at);
+    event BatchShipped(string batchId, string to, uint256 at);
+    event BatchRetailApproved(string batchId, uint256 priceWei);
+    event BatchRegulatorReviewed(string batchId, bool approved);
 
     constructor() {}
 
@@ -68,24 +72,42 @@ contract FoodSupplyChain {
         emit BatchCreated(input.batchId, msg.sender, block.timestamp);
     }
 
-    /// @notice Attach a CID (document, photo, COA) to a batch
-    function attachCID(string calldata batchId, string calldata cid) external {
+    /// @notice Regulator approves or rejects a batch
+    function regulatorDecision(string calldata batchId, bool approved) external {
         bytes32 id = _idOf(batchId);
         Batch storage b = _batches[id];
         require(b.createdAt != 0, "not found");
-        b.cids.push(cid);
-        emit BatchCIDAdded(batchId, cid);
+        b.regulatorReviewed = true;
+        b.regulatorApproved = approved;
+        if (approved && b.status != Status.Received) {
+            b.status = Status.Approved;
+        }
+        emit BatchRegulatorReviewed(batchId, approved);
     }
 
-    /// @notice Mark a batch as shipped to a distributor
-    function shipBatch(string calldata batchId, address toDistributor) external {
+    /// @notice Distributor sets destination retailer and date (after regulator approval)
+    function setDestination(string calldata batchId, string calldata destinationRetailer, uint256 shipDate) external {
         bytes32 id = _idOf(batchId);
         Batch storage b = _batches[id];
         require(b.createdAt != 0, "not found");
-        require(b.status == Status.Created, "bad status");
+        require(b.regulatorApproved, "regulator not approved");
+        // Allow calling even if already shipped to avoid demo lockups
         b.status = Status.Shipped;
-        b.lastTo = toDistributor;
-        emit BatchShipped(batchId, toDistributor, block.timestamp);
+        b.destination = destinationRetailer;
+        b.shipDate = shipDate;
+        emit BatchShipped(batchId, destinationRetailer, shipDate);
+    }
+
+    /// @notice Retailer receives batch and sets price
+    function retailerReceive(string calldata batchId, uint256 priceWei) external {
+        bytes32 id = _idOf(batchId);
+        Batch storage b = _batches[id];
+        require(b.createdAt != 0, "not found");
+        require(priceWei > 0, "price required");
+        // Permit from Approved or Shipped to keep demos simple
+        b.status = Status.Received;
+        b.priceWei = priceWei;
+        emit BatchRetailApproved(batchId, priceWei);
     }
 
     // views

@@ -1,25 +1,25 @@
 ﻿import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 
-const HARDHAT_NETWORK = {
-  chainId: "0x7a69", // 31337
-  chainName: "Hardhat Localhost",
+const DIDLAB_NETWORK = {
+  chainId: "0x3da55", // 252501
+  chainName: "DIDLab Network",
   nativeCurrency: {
     name: "Test ETH",
     symbol: "ETH",
     decimals: 18
   },
-  rpcUrls: ["http://100.114.157.9:8545"],
-  blockExplorerUrls: null
+  rpcUrls: ["https://eth.didlab.org"],
+  blockExplorerUrls: ["https://explorer.didlab.org"]
 };
 
-const HARDHAT_CHAIN_DEC = parseInt(HARDHAT_NETWORK.chainId, 16);
+const DIDLAB_CHAIN_DEC = parseInt(DIDLAB_NETWORK.chainId, 16);
 
-async function ensureHardhatChain(ethereum) {
+async function ensureDidlabChain(ethereum) {
   try {
     await ethereum.request({
       method: "wallet_switchEthereumChain",
-      params: [{ chainId: HARDHAT_NETWORK.chainId }]
+      params: [{ chainId: DIDLAB_NETWORK.chainId }]
     });
   } catch (switchError) {
     if (switchError?.code === 4902) {
@@ -27,10 +27,10 @@ async function ensureHardhatChain(ethereum) {
         method: "wallet_addEthereumChain",
         params: [
           {
-            chainId: HARDHAT_NETWORK.chainId,
-            chainName: HARDHAT_NETWORK.chainName,
-            rpcUrls: HARDHAT_NETWORK.rpcUrls,
-            nativeCurrency: HARDHAT_NETWORK.nativeCurrency
+            chainId: DIDLAB_NETWORK.chainId,
+            chainName: DIDLAB_NETWORK.chainName,
+            rpcUrls: DIDLAB_NETWORK.rpcUrls,
+            nativeCurrency: DIDLAB_NETWORK.nativeCurrency
           }
         ]
       });
@@ -70,7 +70,7 @@ export default function WalletConnect({
   const [hasMetaMask, setHasMetaMask] = useState(false);
   const [account, setAccount] = useState(null);
   const [chainId, setChainId] = useState(null);
-  const [isHardhatChain, setIsHardhatChain] = useState(false);
+  const [isDidlabChain, setIsDidlabChain] = useState(false);
   const [balance, setBalance] = useState(null);
   const [error, setError] = useState("");
   const [isConnecting, setIsConnecting] = useState(false);
@@ -113,10 +113,10 @@ export default function WalletConnect({
     setHasMetaMask(true);
 
     const syncChain = (cid) => {
-      const matches = cid?.toLowerCase() === HARDHAT_NETWORK.chainId;
+      const matches = cid?.toLowerCase() === DIDLAB_NETWORK.chainId;
       setChainId(cid);
-      setIsHardhatChain(matches);
-      onChainStatusChange?.({ chainId: cid, isHardhat: matches });
+      setIsDidlabChain(matches);
+      onChainStatusChange?.({ chainId: cid, isDidlab: matches });
       if (account) {
         refreshBalance(account);
       }
@@ -157,8 +157,8 @@ export default function WalletConnect({
       })
       .catch(() => {
         setChainId(null);
-        setIsHardhatChain(false);
-        onChainStatusChange?.({ chainId: null, isHardhat: false });
+        setIsDidlabChain(false);
+        onChainStatusChange?.({ chainId: null, isDidlab: false });
       });
 
     ethereum.on("accountsChanged", handleAccountsChanged);
@@ -188,10 +188,10 @@ export default function WalletConnect({
       }
 
       try {
-        await ensureHardhatChain(ethereum);
+        await ensureDidlabChain(ethereum);
       } catch (err) {
         if (err?.code === 4001) {
-          throw new Error("Please approve the Hardhat network request in MetaMask to continue.");
+          throw new Error("Please approve the DIDLab network request in MetaMask to continue.");
         }
         throw err;
       }
@@ -205,10 +205,10 @@ export default function WalletConnect({
       }
 
       const cid = await ethereum.request({ method: "eth_chainId" });
-      const matches = cid?.toLowerCase() === HARDHAT_NETWORK.chainId;
+      const matches = cid?.toLowerCase() === DIDLAB_NETWORK.chainId;
       setChainId(cid);
-      setIsHardhatChain(matches);
-      onChainStatusChange?.({ chainId: cid, isHardhat: matches });
+      setIsDidlabChain(matches);
+      onChainStatusChange?.({ chainId: cid, isDidlab: matches });
     } catch (err) {
       console.error(err);
       setError(err?.message ?? "Unable to connect to MetaMask");
@@ -217,7 +217,7 @@ export default function WalletConnect({
     }
   };
 
-  const switchToHardhat = async () => {
+  const switchToDidlab = async () => {
     try {
       setIsSwitching(true);
       setError("");
@@ -225,12 +225,12 @@ export default function WalletConnect({
       if (!ethereum) {
         throw new Error("MetaMask is not detected.");
       }
-      await ensureHardhatChain(ethereum);
+      await ensureDidlabChain(ethereum);
       const cid = await ethereum.request({ method: "eth_chainId" });
-      const matches = cid?.toLowerCase() === HARDHAT_NETWORK.chainId;
+      const matches = cid?.toLowerCase() === DIDLAB_NETWORK.chainId;
       setChainId(cid);
-      setIsHardhatChain(matches);
-      onChainStatusChange?.({ chainId: cid, isHardhat: matches });
+      setIsDidlabChain(matches);
+      onChainStatusChange?.({ chainId: cid, isDidlab: matches });
       if (account) {
         await refreshBalance(account);
       }
@@ -254,11 +254,11 @@ export default function WalletConnect({
 
   return (
     <div className="card-section">
-      <div className={`network-pill ${isHardhatChain ? "ok" : "warn"}`}>
-        {isHardhatChain ? "Connected to Hardhat Localhost (31337)" : "Not on Hardhat Localhost"}
-        {!isHardhatChain && (
-          <button className="pill-action" type="button" onClick={switchToHardhat} disabled={isSwitching}>
-            {isSwitching ? "Switching..." : "Switch now"}
+      <div className={`network-pill ${isDidlabChain ? "ok" : "warn"}`}>
+        {isDidlabChain ? "Connected to DIDLab (252501)" : "Not on DIDLab chain"}
+        {!isDidlabChain && (
+          <button className="pill-action" type="button" onClick={switchToDidlab} disabled={isSwitching}>
+            {isSwitching ? "Switching..." : "Switch to DIDLab"}
           </button>
         )}
       </div>
@@ -294,7 +294,7 @@ export default function WalletConnect({
         </span>
         <span>
           <b>Expected</b>
-          {`${HARDHAT_NETWORK.chainId} (${HARDHAT_CHAIN_DEC})`}
+          {`${DIDLAB_NETWORK.chainId} (${DIDLAB_CHAIN_DEC})`}
         </span>
       </div>
     </div>

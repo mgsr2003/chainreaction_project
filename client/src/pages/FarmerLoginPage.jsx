@@ -7,7 +7,7 @@ const FARMER_PASSWORD = "farmer@123";
 export default function FarmerLoginPage({
   connectedAccount,
   balance,
-  isHardhatChain,
+  isDidlabChain,
   chainId,
   onAuthSuccess
 }) {
@@ -24,8 +24,8 @@ export default function FarmerLoginPage({
       return;
     }
 
-    if (!isHardhatChain) {
-      setError("Switch MetaMask to the Hardhat (31337) network to continue.");
+    if (!isDidlabChain) {
+      setError("Switch MetaMask to the DIDLab (252501) network to continue.");
       return;
     }
 
@@ -48,8 +48,8 @@ export default function FarmerLoginPage({
           </Link>
           <h1>Farmer Login</h1>
           <p>
-            Enter the Week 1 demo credentials after confirming your wallet is connected to
-            Hardhat Localhost (chain 31337).
+            Enter the DIDLab demo credentials after confirming your wallet is connected to
+            DIDLab Network (chain 252501).
           </p>
         </div>
 
@@ -60,13 +60,13 @@ export default function FarmerLoginPage({
           </div>
           <div>
             <span className="label">Balance</span>
-            <code>{balance != null ? `${balance} ETH` : "—"}</code>
+            <code>{balance != null ? `${balance} ETH` : "-"}</code>
           </div>
           <div>
             <span className="label">Network</span>
-            <code>{chainId ?? "—"}</code>
-            <span className={`chip-small ${isHardhatChain ? "good" : "bad"}`}>
-              {isHardhatChain ? "Hardhat" : "Mismatch"}
+            <code>{chainId ?? "-"}</code>
+            <span className={`chip-small ${isDidlabChain ? "good" : "bad"}`}>
+              {isDidlabChain ? "DIDLab" : "Mismatch"}
             </span>
           </div>
         </div>
@@ -102,7 +102,7 @@ export default function FarmerLoginPage({
 
         <p className="auth-note">
           Demo credentials: <code>farmer</code> / <code>farmer@123</code>. Wallet auth plus
-          password emulate a two-step stakeholder check for training purposes.
+          password emulate a two-step stakeholder check for DIDLab training purposes.
         </p>
       </div>
     </div>

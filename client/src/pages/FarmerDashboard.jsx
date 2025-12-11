@@ -18,11 +18,9 @@ export default function FarmerDashboard({ connectedAccount, balance, onLogout })
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("kg");
   const [origin, setOrigin] = useState("");
-  const [cidInput, setCidInput] = useState("");
 
   const [batches, setBatches] = useState([]);
   const canTransact = useMemo(() => connectedAccount && contract, [connectedAccount, contract]);
-
   useEffect(() => {
     if (!contractAddress) { setContract(null); return; }
     try { localStorage.setItem("ft-contract", contractAddress); } catch {}
@@ -98,32 +96,6 @@ export default function FarmerDashboard({ connectedAccount, balance, onLogout })
     } finally { setLoading(false); }
   }
 
-  async function addCid() {
-    if (!cidInput || !canTransact) return;
-    if (!batchId) { setError("Provide Batch ID to attach CID"); return; }
-    try { setLoading(true); setError("");
-      const tx = await contract.attachCID(batchId, cidInput.trim());
-      await tx.wait();
-      setCidInput("");
-      await refreshBatches();
-    } catch (e) { setError(e?.shortMessage || e?.message || "Attach failed"); } finally { setLoading(false); }
-  }
-
-  const [shipOpen, setShipOpen] = useState(false);
-  const [shipFor, setShipFor] = useState("");
-  const [dest, setDest] = useState("");
-  const [shipDate, setShipDate] = useState("");
-  async function confirmShip() {
-    try {
-      if (!dest || !shipFor) { setError("Destination and Batch are required"); return; }
-      setLoading(true); setError("");
-      const tx = await contract.shipBatch(shipFor, dest);
-      await tx.wait();
-      setShipOpen(false); setShipFor(""); setDest(""); setShipDate("");
-      await refreshBatches();
-    } catch (e) { setError(e?.shortMessage || e?.message || "Ship failed"); } finally { setLoading(false); }
-  }
-
   return (
     <div className="dashboard-page">
       <header className="dashboard-header">
@@ -184,13 +156,6 @@ export default function FarmerDashboard({ connectedAccount, balance, onLogout })
               <label>Origin (farm)</label>
               <input value={origin} onChange={(e)=>setOrigin(e.target.value)} placeholder="Green Valley Farm" />
             </div>
-            <div style={{display:"grid", gridTemplateColumns:"1fr auto", gap:12, alignItems:"end"}}>
-              <div style={{display:"grid", gap:8}}>
-                <label>Attach CID (optional)</label>
-                <input value={cidInput} onChange={(e)=>setCidInput(e.target.value)} placeholder="ipfs://..." />
-              </div>
-              <button type="button" className="cta" onClick={addCid} disabled={!cidInput || !batchId}>Add CID</button>
-            </div>
             <div>
               <button className="cta">Create Batch</button>
             </div>
@@ -207,7 +172,7 @@ export default function FarmerDashboard({ connectedAccount, balance, onLogout })
                   <th style={{textAlign:"left", paddingBottom:8}}>Product</th>
                   <th style={{textAlign:"left", paddingBottom:8}}>Quantity</th>
                   <th style={{textAlign:"left", paddingBottom:8}}>Status</th>
-                  <th style={{textAlign:"left", paddingBottom:8}}>Actions</th>
+                  <th style={{textAlign:"left", paddingBottom:8}}>Regulator</th>
                 </tr>
               </thead>
               <tbody>
@@ -221,9 +186,16 @@ export default function FarmerDashboard({ connectedAccount, balance, onLogout })
                     <td>{b.product}</td>
                     <td>{String(b.quantity)} {b.unit}</td>
                     <td>{STATUS_TEXT[b.status] ?? b.status}</td>
-                    <td style={{display:"flex", gap:8}}>
-                      <button className="cta outline" type="button" onClick={()=>{setShipOpen(true); setShipFor(b.batchId);}}>Ship</button>
-                      <button className="cta outline" type="button" onClick={()=>navigator.clipboard.writeText(JSON.stringify({contract: contractAddress, batchId: b.batchId}))}>Copy QR Payload</button>
+                    <td>
+                      {b.regulatorReviewed ? (
+                        <div style={{display:"grid", gap:4}}>
+                          <span className={`chip-small ${b.regulatorApproved ? "good" : "bad"}`}>
+                            {b.regulatorApproved ? "Approved" : "Rejected"}
+                          </span>
+                        </div>
+                      ) : (
+                        "Pending review"
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -235,36 +207,13 @@ export default function FarmerDashboard({ connectedAccount, balance, onLogout })
         <section className="dashboard-card">
           <h2>Help</h2>
           <ul>
-            <li>Paste the deployed FoodSupplyChain address (see Hardhat deploy output).</li>
+            <li>Paste the deployed FoodSupplyChain address (see DIDLab deploy output).</li>
             <li>Batch IDs are user-defined; ensure uniqueness. Contract enforces it.</li>
-            <li>Use "Attach CID" to link IPFS docs/photos. You can add more later.</li>
           </ul>
           <Link className="link-inline" to="/">Back to landing page</Link>
         </section>
       </main>
 
-      {shipOpen && (
-        <div style={{position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", display:"flex", alignItems:"center", justifyContent:"center"}}>
-          <div className="dashboard-card" style={{maxWidth:520, width:"92%"}}>
-            <h2>Ship Batch</h2>
-            <p style={{marginTop:0}}>Batch: <code>{shipFor}</code></p>
-            <div style={{display:"grid", gap:12}}>
-              <div style={{display:"grid", gap:8}}>
-                <label>Destination (distributor address)</label>
-                <input value={dest} onChange={(e)=>setDest(e.target.value)} placeholder="0x..." />
-              </div>
-              <div style={{display:"grid", gap:8}}>
-                <label>Ship Date</label>
-                <input type="date" value={shipDate} onChange={(e)=>setShipDate(e.target.value)} />
-              </div>
-            </div>
-            <div style={{display:"flex", gap:10, marginTop:14}}>
-              <button className="cta" onClick={confirmShip} disabled={!dest}>Confirm Ship</button>
-              <button className="cta outline" onClick={()=>setShipOpen(false)}>Cancel</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

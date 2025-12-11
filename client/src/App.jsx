@@ -3,11 +3,14 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import LandingPage from "./pages/LandingPage.jsx";
 import FarmerLoginPage from "./pages/FarmerLoginPage.jsx";
 import FarmerDashboard from "./pages/FarmerDashboard.jsx";
+import DistributorDashboard from "./pages/DistributorDashboard.jsx";
+import RetailerDashboard from "./pages/RetailerDashboard.jsx";
+import RegulatorDashboard from "./pages/RegulatorDashboard.jsx";
 
 export default function App() {
   const [connectedAccount, setConnectedAccount] = useState(null);
   const [accountBalance, setAccountBalance] = useState(null);
-  const [chainState, setChainState] = useState({ chainId: null, isHardhat: false });
+  const [chainState, setChainState] = useState({ chainId: null, isDidlab: false });
   const [activeRole, setActiveRole] = useState(() => {
     try {
       return window.localStorage.getItem("ft-role") ?? "Farmer";
@@ -39,7 +42,7 @@ export default function App() {
   };
 
   const handleChainStatusChange = (status) => {
-    setChainState({ chainId: status?.chainId ?? null, isHardhat: !!status?.isHardhat });
+    setChainState({ chainId: status?.chainId ?? null, isDidlab: !!status?.isDidlab });
   };
 
   const handleBalanceChange = (value) => {
@@ -69,7 +72,7 @@ export default function App() {
           <FarmerLoginPage
             connectedAccount={connectedAccount}
             balance={accountBalance}
-            isHardhatChain={chainState.isHardhat}
+            isDidlabChain={chainState.isDidlab}
             chainId={chainState.chainId}
             onAuthSuccess={() => setIsFarmerAuthenticated(true)}
           />
@@ -89,6 +92,9 @@ export default function App() {
           )
         }
       />
+      <Route path="/distributor" element={<DistributorDashboard />} />
+      <Route path="/retailer" element={<RetailerDashboard />} />
+      <Route path="/regulator" element={<RegulatorDashboard />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
